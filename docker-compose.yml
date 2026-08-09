@@ -1,4 +1,5 @@
 services:
+
   employee-api:
     build:
       context: ./applications/backend
@@ -49,11 +50,21 @@ services:
       - "3000:3000"
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin123
-    volumes:
-      - grafana-data:/var/lib/grafana
+      GF_SECURITY_ADMIN_PASSWORD: admin
     depends_on:
       - prometheus
+    networks:
+      - aiops-network
+
+  ai-engine:
+    build:
+      context: ./ai-engine
+    container_name: aiops-ai-engine
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - prometheus
+      - employee-api
     networks:
       - aiops-network
 
@@ -63,4 +74,3 @@ networks:
 
 volumes:
   aiops-postgres-data:
-  grafana-data:
